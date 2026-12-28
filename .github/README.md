@@ -12,13 +12,13 @@ A kernel for the Samsung Galaxy A55 5G, **SM-A556B** and **SM-A556E** (`a55x`, E
 | Other settings | Taken from the stock kernel |
 | Drivers | The phone keeps its own modules. The zip replaces only the kernel in `boot`. |
 
-It also lets USB sticks, mice and keyboards in on ports of One UI 9. The new system tells the USB driver in words whether
-the phone is locked, but the driver of the A55 only knows numbers, so it blocked every device.
+It also stops One UI 9 from blocking USB sticks, mice and keyboards. The new system tells the USB driver in words
+whether the phone is locked, but the driver of the A55 only knows numbers, so it let no device in.
 
 ## Downloads
 
-The zips are in the [releases](https://github.com/DeathThoughts/Deaths-Kernel/releases), and each release says what has been
-tested. Take one zip and the app that belongs to it. The kernel only accepts that app.
+The zips are in the [releases](https://github.com/DeathThoughts/Deaths-Kernel/releases), and each release says what has
+been tested. Take one zip and the app that belongs to it. The kernel only accepts that app.
 
 | Zip | Root | App |
 | --- | --- | --- |
