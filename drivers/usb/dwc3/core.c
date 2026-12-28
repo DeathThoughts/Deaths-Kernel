@@ -53,9 +53,6 @@ EXPORT_SYMBOL_GPL(ANDROID_GKI_struct_dwc3);
 
 #define DWC3_DEFAULT_AUTOSUSPEND_DELAY	5000 /* ms */
 
-int host_detect;
-EXPORT_SYMBOL_GPL(host_detect);
-
 /**
  * dwc3_get_dr_mode - Validates and sets dr_mode
  * @dwc: pointer to our context structure
@@ -255,7 +252,6 @@ static void __dwc3_set_mode(struct work_struct *work)
 	switch (desired_dr_role) {
 	case DWC3_GCTL_PRTCAP_HOST:
 		pr_info("%s: dwc3_host_init!\n", __func__);
-		host_detect = 1;
 		ret = dwc3_host_init(dwc);
 		if (ret) {
 			dev_err(dwc->dev, "failed to initialize host\n");
