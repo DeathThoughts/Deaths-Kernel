@@ -2380,6 +2380,37 @@ static ssize_t dev_attr_show(struct kobject *kobj, struct attribute *attr,
 	return ret;
 }
 
+/*
+ * One UI 9 reports the screen lock to the USB driver of the Galaxy A55 in words.
+ * The stock driver, usb_notify_layer.ko, only reads numbers. It refuses the
+ * words and never lets a USB device in. Hand it the number that Samsung's newer
+ * version of the driver has for the word.
+ */
+static ssize_t usb_sl_store_word(struct device *dev,
+				 struct device_attribute *attr,
+				 const char *buf, size_t count)
+{
+	static const struct {
+		const char *word;
+		const char *number;
+	} states[] = {
+		{ "SUNNY_WORK_MODE", "0" },	/* unlocked */
+		{ "CLOUDY_WORK_MODE", "1" },	/* locked, block switched off */
+		{ "RAINY_RESTRICT_MODE", "2" },	/* locked, no new device */
+		{ "STORMY_RESTRICT_MODE", "2" }, /* the same, but Android Auto */
+	};
+	ssize_t ret = -ENOMEM;
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(states); i++) {
+		if (sysfs_streq(buf, states[i].word)) {
+			ret = attr->store(dev, attr, states[i].number, 1);
+			break;
+		}
+	}
+	return ret < 0 ? ret : count;
+}
+
 static ssize_t dev_attr_store(struct kobject *kobj, struct attribute *attr,
 			      const char *buf, size_t count)
 {
@@ -2389,6 +2420,9 @@ static ssize_t dev_attr_store(struct kobject *kobj, struct attribute *attr,
 
 	if (dev_attr->store)
 		ret = dev_attr->store(dev, dev_attr, buf, count);
+	if (ret == -ENOMEM && !strcmp(attr->name, "usb_sl") &&
+	    dev->class && !strcmp(dev->class->name, "usb_notify"))
+		ret = usb_sl_store_word(dev, dev_attr, buf, count);
 	return ret;
 }
 
