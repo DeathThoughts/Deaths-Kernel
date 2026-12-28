@@ -62,7 +62,6 @@ static DEFINE_SPINLOCK(android_udc_state_lock);
 struct usb_udc {
 	struct usb_gadget_driver	*driver;
 	struct usb_gadget		*gadget;
-	void				(*gadget_release)(struct device *dev);
 	struct device			dev;
 	struct list_head		list;
 	bool				vbus;
@@ -71,6 +70,7 @@ struct usb_udc {
 	bool				teardown;
 	struct work_struct		vbus_work;
 	struct mutex			connect_lock;
+	void				(*gadget_release)(struct device *dev);
 };
 
 static struct class *udc_class;
