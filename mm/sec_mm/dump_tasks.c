@@ -36,7 +36,8 @@ static struct task_struct *mm_debug_find_lock_task_mm(struct task_struct *p)
 	rcu_read_lock();
 
 	for_each_thread(p, t) {
-		task_lock(t);
+		if (!spin_trylock(&t->alloc_lock))
+			continue;
 		if (likely(t->mm))
 			goto found;
 		task_unlock(t);
