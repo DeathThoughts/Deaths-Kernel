@@ -2158,7 +2158,6 @@ static int free_segment_range(struct f2fs_sb_info *sbi,
 	struct cp_control cpc = { CP_RESIZE, 0, 0, 0 };
 	unsigned int freed_secs = 0;
 	int gc_mode, gc_type;
-	unsigned int freed_secs = 0;
 	int err = 0;
 	int type;
 	unsigned long long gc_start_time = 0, gc_end_time = 0;
@@ -2179,8 +2178,8 @@ static int free_segment_range(struct f2fs_sb_info *sbi,
 			sbi->next_victim_seg[gc_type] = NULL_SEGNO;
 
 	spin_lock(&FREE_I(sbi)->segmap_lock);
-	for (segno = MAIN_SECS(sbi); segno <= end_secno; segno++) {
-		if (!test_bit(segno, FREE_I(sbi)->free_secmap))
+	for (secno = MAIN_SECS(sbi); secno <= end_secno; secno++) {
+		if (!test_bit(secno, FREE_I(sbi)->free_secmap))
 			freed_secs++;
 	}
 	FREE_I(sbi)->free_sections -= freed_secs;
@@ -2384,7 +2383,7 @@ out_drop_write:
 
 	if (f2fs_readonly(sbi->sb)) {
 		thaw_super(sbi->sb);
-		return err;
+		return -EROFS;
 	}
 
 	f2fs_down_write_trace(&sbi->gc_lock, &glc);
